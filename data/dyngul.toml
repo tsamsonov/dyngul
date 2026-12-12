@@ -1,0 +1,30 @@
+[model]
+dt = 86400.0
+ff0 = 106000000.0
+k_walls = 0
+alf = 0.5
+bet = 1.0
+ak_courant = 0.05
+courant = 0.0
+scr = 1.2
+k_velos = 3
+z_bottom = 40.5
+
+[[layers]]
+index = 0
+un = 1.8
+stslop = 0.7
+ay = 5e-06
+
+[[layers]]
+index = 1
+un = 0.3
+stslop = 0.7
+ay = 0.00035
+
+[files]
+morph = "morph.csv"
+discharges = "discharges.csv"
+line = "flowlines_4_trim.gpkg"
+line_layer = "xyz5_line_trim_thalweg"
+dem = "dem_4_trim_1m_warped.tif"

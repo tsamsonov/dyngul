@@ -1,0 +1,20 @@
+[model]
+dt = 86400.0
+ff0 = 83449.0
+k_walls = 0
+alf = 0.5
+bet = 1.0
+ak_courant = 0.15
+scr = 0.5
+k_velos = 1
+z_bottom = 1102.28894043
+
+[[layers]]
+index = 0
+un = 0.1
+stslop = 0.872664625997165
+ay = 0.003
+
+[files]
+morph = "morph.csv"
+discharges = "discharges.csv"

@@ -1,0 +1,55 @@
+# Настройки Ruff для Python-части проекта dyngul
+# (языковое ядро — Rust, для него используются rustfmt/clippy).
+#
+# Запуск проверки (ruff не установлен в .venv, удобнее через uv):
+#   uvx ruff check .
+#   uvx ruff check --fix .
+
+target-version = "py38"
+
+# Каталоги, которые Ruff не должен проверять.
+extend-exclude = [
+    ".venv",
+    "target",
+    "data",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+
+ignore = [
+    # dict(...) вместо {...} — осознанный стилевой выбор в этом проекте:
+    # именованные аргументы читаются лучше при передаче параметров plotly
+    # (xaxis_title=..., aspectmode=..., line=dict(...) и т.п.).
+    "C408",
+    # f-строки в текущем коде оформлены через %, переводить не будем
+    "UP031",
+    # длины строк не ограничиваем: в текстах подписей русские строки и
+    # длинные аргументы plotly удобнее держать в одну строку.
+    "E501",
+]
+
+[lint.isort]
+# `dyngul` живёт в ./python и подключается через sys.path (см. test.py),
+# но Ruff всё равно считает его first-party (как принято в maturin-проектах).
+known-first-party = ["dyngul"]
+# `sys.path.insert(...)` для локального пакета — намеренный код между
+# импортами, не повод переставлять блоки.
+split-on-trailing-comma = false
+
+[lint.per-file-ignores]
+# test.py — исполняемый сценарий: длинная последовательность шагов
+# (чтение данных, расчёт, построение графиков) и намеренные print.
+"test.py" = ["T201", "T20"]
+# вспомогательные скрипты того же характера
+"warp_dem.py" = ["T201"]
+"diagnose_bed.py" = ["T201"]
+# тесты
+"**/tests/**" = ["B011"]

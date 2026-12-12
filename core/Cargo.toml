@@ -1,0 +1,12 @@
+[package]
+name = "core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust DYNGUL gully erosion model kernel"
+
+[lib]
+name = "dyngul_core"    # Имя библиотеки, которое будет использоваться при вызове из обвязок
+path = "src/lib.rs"      # Путь к корневому файлу (стандартный)
+
+[dependencies]
+# Только стандартная библиотека

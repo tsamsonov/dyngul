@@ -11,6 +11,7 @@ dependencies = ["numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pandas", "rasterio", "kaleido"]
+docs = ["mkdocs-material", "mkdocstrings[python]"]
 
 [tool.maturin]
 manifest-path = "Cargo.toml"

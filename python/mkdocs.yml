@@ -1,0 +1,58 @@
+site_name: DYNGUL
+site_description: >-
+  Динамическая модель овражной эрозии. Python-интерфейс к расчётному ядру на Rust.
+
+docs_dir: docs
+
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+nav:
+  - Главная: index.md
+  - Быстрый старт: quickstart.md
+  - Руководство:
+      - Модель (DyngulModel): usage/model.md
+      - Врезание в ЦМР: usage/incise.md
+      - Визуализация: usage/plotting.md
+      - Ввод/вывод и миграция: usage/io.md
+  - Формат данных: data_format.md
+  - Отличия от старой версии: changelog.md
+  - Ядро на Rust: rust.md
+  - Справочник API (Python): api/reference.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            show_source: false
+            show_root_heading: true
+            show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+
+hooks:
+  - docs/hooks/rustdoc.py
+
+# rustdoc копируется хуком на on_post_build, поэтому MkDocs не видит его
+# на этапе проверки ссылок — отключаем предупреждение про «несуществующий» файл.
+validation:
+  links:
+    not_found: ignore
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - toc:
+      permalink: true

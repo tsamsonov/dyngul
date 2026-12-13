@@ -1,0 +1,32 @@
+# ============================================================================
+# GitHub Linguist: что попадает в статистику языков репозитория.
+# Справка: https://github.com/github-linguist/linguist/blob/main/docs/overrides.md
+#
+# TOML, YAML, CSV, Markdown, .txt и бинарные файлы linguist не учитывает сам
+# (это типы data/prose), поэтому правила ниже касаются того, что реально
+# попадало в статистику: сгенерированного HTML и JS/CSS ассетов README.
+#
+# Пересчитать статистику локально (как её считает GitHub):
+#   docker run --rm --platform linux/amd64 -v "$PWD":/repo \
+#     ghcr.io/github-linguist/linguist github-linguist --breakdown /repo
+# ============================================================================
+
+# Сгенерированные HTML-отчёты (Plotly, Quarto). Без этого правила
+# `gully_3d.html` (13.8 МБ вывода Plotly) давал ~99% «HTML».
+# `linguist-generated` также схлопывает diff таких файлов на GitHub.
+*.html linguist-generated
+results_years.csv linguist-generated
+
+# Ассеты, сгенерированные вместе с README (Bootstrap, Quarto, иконки):
+# сторонний код, в статистику не идёт.
+python/README_files/** linguist-vendored
+
+# Документация и её инфраструктура (mkdocs, хук rustdoc.py) — не исходный код.
+python/docs/** linguist-documentation
+*.md linguist-documentation
+
+# Данные модели и растры (ЦМР, исходные таблицы, геопакет) — не код.
+data/** linguist-detectable=false
+
+# Cargo.lock генерируется автоматически.
+Cargo.lock linguist-generated

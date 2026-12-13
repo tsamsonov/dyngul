@@ -92,5 +92,7 @@ CPython 3.8–3.12, а также sdist, и проверяет готовые к
 2. Закоммитьте изменения и поставьте тег: `git tag v0.2.0`.
 3. Отправьте тег: `git push origin v0.2.0`.
 
-Workflow соберёт пакеты, прогонит тесты и опубликует их на PyPI (секрет
-`PYPI_API_TOKEN`, либо Trusted Publishing) и в GitHub Release.
+Workflow соберёт пакеты, прогонит тесты и приложит колёса и sdist к GitHub
+Release. Публикация на PyPI временно закомментирована в workflow: чтобы
+включить, раскомментируйте шаг `Publish to PyPI` в job `release` (нужен
+секрет `PYPI_API_TOKEN` либо Trusted Publishing на pypi.org).

@@ -10,6 +10,14 @@
 #     ставят на musllinux/Alpine (готовых колёс numpy там нет, поэтому своих
 #     musllinux-колёс для dyngul мы не публикуем).
 #
+# Имена файлов пакета заданы стандартом (PEP 427 / PEP 517) и берутся из
+# [project].name = "dyngul" (python/pyproject.toml):
+#     dyngul-0.1.0-cp312-cp312-manylinux_2_17_x86_64.whl
+#     dyngul-0.1.0-cp312-cp312-win_amd64.whl
+#     dyngul-0.1.0.tar.gz
+# Имена артефактов GitHub Actions стандартом не регулируются — здесь они
+# называются dyngul-<платформа>-<python> / dyngul-sdist.
+#
 # Ограничение по версиям Python: ядро использует PyO3 0.20 (python/Cargo.toml),
 # который собирается только под CPython 3.8-3.12. После обновления PyO3 до
 # 0.23+ список `python` во всех матрицах ниже можно расширить (3.13, 3.14).
@@ -18,8 +26,10 @@
 #   git tag v0.2.0 && git push origin v0.2.0
 # Перед этим версия должна быть одинаковой в python/pyproject.toml,
 # python/Cargo.toml и core/Cargo.toml (это проверяется в job `release`).
+# Сейчас по тегу создаётся только GitHub Release с колёсами и sdist:
+# загрузка на PyPI временно закомментирована (см. шаг в job `release`).
 
-name: Build wheels
+name: Build Python wheels
 
 on:
   push:
@@ -32,7 +42,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wheels-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -71,7 +81,9 @@ jobs:
       - name: Upload wheels
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-linux-${{ matrix.target }}
+          # Имена артефактов в Actions — произвольные; префикс пакета удобен,
+          # чтобы в списке артефактов было видно, чьи это файлы.
+          name: dyngul-linux-${{ matrix.target }}
           path: python/dist/*.whl
           if-no-files-found: error
           retention-days: 7
@@ -108,7 +120,7 @@ jobs:
       - name: Upload wheel
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-macos-${{ matrix.python }}
+          name: dyngul-macos-${{ matrix.python }}
           path: python/dist/*.whl
           if-no-files-found: error
           retention-days: 7
@@ -145,7 +157,7 @@ jobs:
       - name: Upload wheel
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-windows-${{ matrix.python }}
+          name: dyngul-windows-${{ matrix.python }}
           path: python/dist/*.whl
           if-no-files-found: error
           retention-days: 7
@@ -168,7 +180,7 @@ jobs:
       - name: Upload sdist
         uses: actions/upload-artifact@v7
         with:
-          name: wheels-sdist
+          name: dyngul-sdist
           path: python/dist/*.tar.gz
           if-no-files-found: error
           retention-days: 7
@@ -206,7 +218,7 @@ jobs:
       - name: Download wheels
         uses: actions/download-artifact@v8
         with:
-          pattern: wheels-*
+          pattern: dyngul-*
           merge-multiple: true
           path: dist
 
@@ -221,16 +233,16 @@ jobs:
 
   # ------------------------------------------------------------- публикация ---
   release:
-    name: Publish to PyPI
+    name: Release (GitHub Release)
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, macos, windows, sdist, test-wheels]
     runs-on: ubuntu-latest
     environment:
-      name: pypi
-      url: https://pypi.org/p/dyngul
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
     permissions:
       contents: write      # прикрепить файлы к GitHub Release
-      id-token: write      # OIDC для аттестации сборки / trusted publishing
+      id-token: write      # OIDC для аттестации сборки
       attestations: write
     steps:
       - uses: actions/checkout@v7
@@ -255,7 +267,7 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: wheels-*
+          pattern: dyngul-*
           merge-multiple: true
           path: dist
 
@@ -270,13 +282,19 @@ jobs:
         with:
           subject-path: dist/*
 
-      # Токен PyPI: Settings -> Secrets and variables -> Actions -> PYPI_API_TOKEN.
-      # Вместо токена можно включить Trusted Publishing на pypi.org и убрать
-      # параметр `password`: действие использует OIDC (id-token: write).
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
+      # ----------------------------------------------------------------------
+      # ВРЕМЕННО ОТКЛЮЧЕНО: публикация на PyPI.
+      # Чтобы включить обратно — раскомментируйте блок и убедитесь, что задан
+      # секрет PYPI_API_TOKEN (Settings -> Secrets and variables -> Actions)
+      # либо настроен Trusted Publishing на pypi.org (тогда параметр `password`
+      # не нужен: действие использует OIDC через id-token: write, а в настройках
+      # PyPI укажите environment `release`).
+      #
+      # - name: Publish to PyPI
+      #   uses: pypa/gh-action-pypi-publish@release/v1
+      #   with:
+      #     password: ${{ secrets.PYPI_API_TOKEN }}
+      # ----------------------------------------------------------------------
 
       - name: Attach files to GitHub Release
         uses: softprops/action-gh-release@v3

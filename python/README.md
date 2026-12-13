@@ -10,6 +10,23 @@ Python-интерфейс для модели овражной эрозии DYNG
 > [`docs/`](docs/) (MkDocs Material). Сборка: установите `pip install -e ".[docs]"`,
 > затем из каталога `python/` запустите `mkdocs serve` (или `mkdocs build`).
 
+## Установка
+
+Готовые колёса публикуются на PyPI для CPython 3.8–3.12:
+
+| Платформа | Колесо |
+| --- | --- |
+| Linux x86_64 / aarch64 | `manylinux_2_17` |
+| macOS Intel и Apple Silicon | `universal2` |
+| Windows x64 | `win_amd64` |
+
+```bash
+pip install dyngul
+```
+
+Там, где готового колеса нет (например, musllinux/Alpine), pip соберёт пакет
+из sdist — для этого понадобится Rust (`rustup`).
+
 ## Сборка
 
 1. Убедитесь, что установлен Rust и Python ≥3.8.
@@ -28,6 +45,15 @@ Python-интерфейс для модели овражной эрозии DYNG
 > баг линковщика `ld-27106`, из-за которого dyld отказывался загружать
 > расширение с ошибкой `mis-aligned LINKEDIT string pool`.
 > Благодаря этому также работает обычный `cargo build --workspace`.
+
+## Тесты
+
+Дымовой тест собранного пакета (тот же, что запускает CI после сборки колёс):
+
+```bash
+python tests/smoke.py    # из каталога python/
+pytest tests/smoke.py    # то же через pytest
+```
 
 ## Входные данные
 
@@ -52,3 +78,19 @@ overview(model)
 `incision.png`, `gully_3d.html`).
 
 Полное руководство и справочник всех функций — в [`docs/`](docs/).
+
+## Релиз
+
+Сборку колёс и публикацию выполняет workflow
+[`.github/workflows/wheels.yml`](../.github/workflows/wheels.yml). Он собирает
+колёса для Linux (x86_64, aarch64), macOS (universal2) и Windows (x64) на
+CPython 3.8–3.12, а также sdist, и проверяет готовые колёса дымовым тестом.
+
+1. Обновите версию в `pyproject.toml`, `Cargo.toml` и `../core/Cargo.toml`
+   (она должна совпадать во всех трёх файлах) и пересоберите `Cargo.lock`
+   (`cargo build`).
+2. Закоммитьте изменения и поставьте тег: `git tag v0.2.0`.
+3. Отправьте тег: `git push origin v0.2.0`.
+
+Workflow соберёт пакеты, прогонит тесты и опубликует их на PyPI (секрет
+`PYPI_API_TOKEN`, либо Trusted Publishing) и в GitHub Release.

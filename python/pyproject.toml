@@ -6,8 +6,32 @@ build-backend = "maturin"
 name = "dyngul"
 version = "0.1.0"
 description = "Python bindings for the DYNGUL gully erosion model"
+readme = "README.md"
+license = "GPL-3.0-or-later"
 requires-python = ">=3.8"
 dependencies = ["numpy"]
+keywords = ["erosion", "gully", "geomorphology", "dem", "hydrology"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Hydrology",
+]
+
+[project.urls]
+Homepage = "https://github.com/tsamsonov/dyngul"
+Repository = "https://github.com/tsamsonov/dyngul"
+Documentation = "https://github.com/tsamsonov/dyngul/tree/main/python/docs"
+Changelog = "https://github.com/tsamsonov/dyngul/blob/main/python/docs/changelog.md"
 
 [project.optional-dependencies]
 dev = ["pytest", "pandas", "rasterio", "kaleido"]
@@ -18,3 +42,19 @@ manifest-path = "Cargo.toml"
 profile = "release"
 bindings = "pyo3"
 module-name = "dyngul._core"
+# Что не кладём в sdist/wheel: служебные файлы ОС, отрендеренная документация
+# и артефакты локальной сборки (`maturin develop` кладёт расширение прямо
+# в `dyngul/`, и без этих исключений устаревший бинарник попадал бы в пакет).
+exclude = [
+    ".DS_Store",
+    "**/.DS_Store",
+    "README.html",
+    "README_files/**",
+    "site/**",
+    "docs/**",
+    "dyngul/__pycache__/**",
+    "**/*.pyc",
+    "dyngul/*.so",
+    "dyngul/*.pyd",
+    "dyngul/*.dylib",
+]

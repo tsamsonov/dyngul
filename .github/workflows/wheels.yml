@@ -194,9 +194,11 @@ jobs:
       matrix:
         include:
           # Linux: самый старый и самый новый поддерживаемый CPython.
-          - os: ubuntu-latest
+          # Раннеры заданы явно: для ubuntu-latest (текущий 26.04) в toolcache
+          # есть Python только с 3.10, а сборки 3.8/3.9 публикуются до 24.04.
+          - os: ubuntu-22.04      # старейший доступный: проверяем старую glibc
             python: "3.8"
-          - os: ubuntu-latest
+          - os: ubuntu-latest     # новейший (26.04): установка на свежей glibc
             python: "3.12"
           # macOS: universal2-колесо на Apple Silicon (проверяем arm64-срез;
           # x86_64-срез проверяется прямо в job сборки на macos-15-intel).
@@ -225,8 +227,10 @@ jobs:
       - name: Install dyngul from the built wheel
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy
-          python -m pip install --no-index --no-deps --find-links dist --only-binary=:all: dyngul
+          # Зависимости (numpy, а на Python < 3.11 ещё и tomli) pip берёт с PyPI,
+          # сам dyngul — только из собранных колёс. Так заодно проверяется, что
+          # метаданные пакета объявляют все нужные зависимости.
+          python -m pip install --find-links dist --only-binary=:all: dyngul
 
       - name: Run smoke test
         run: python python/tests/smoke.py

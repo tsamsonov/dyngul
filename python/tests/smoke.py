@@ -39,6 +39,14 @@ def test_tiny_profile():
 
 
 if __name__ == "__main__":
+    import platform
+    import sys
+
     test_extension_loaded()
     test_tiny_profile()
-    print("dyngul: дымовой тест пройден")
+    # Сообщение намеренно на ASCII: консоль Windows по умолчанию (cp1252/cp866)
+    # не умеет печатать кириллицу и падает с UnicodeEncodeError.
+    print(
+        "dyngul: smoke test passed"
+        f" (Python {platform.python_version()}, {sys.platform})"
+    )

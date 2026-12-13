@@ -4,10 +4,14 @@ import csv
 import os
 import sqlite3
 import struct
-import tomllib
 from datetime import date, timedelta
 
 import numpy as np
+
+try:  # Python >= 3.11
+    import tomllib
+except ModuleNotFoundError:  # Python 3.8-3.10: штатный бэкпорт из stdlib
+    import tomli as tomllib
 
 
 def read_param(filepath):
